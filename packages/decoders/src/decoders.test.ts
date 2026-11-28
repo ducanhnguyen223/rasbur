@@ -3,11 +3,14 @@ import {
     Base64Decoder,
     HexDecoder,
     BinaryDecoder,
+    OctalDecoder,
     UrlDecoder,
     ROT13Decoder,
     ROT47Decoder,
     CaesarCipherDecoder,
     decodeRegistry,
+    DecodePipeline,
+    DecodeRegistry,
     registerDecoders,
     decodePipeline,
     plaintextScore,
@@ -69,6 +72,24 @@ describe('BinaryDecoder', () => {
     });
 });
 
+describe('OctalDecoder', () => {
+    const d = new OctalDecoder();
+    const encoded = '110 145 154 154 157 040 127 157 162 154 144';
+
+    it('decodes space-separated octal ASCII bytes', () => {
+        expect(d.decode(encoded)).toBe('Hello World');
+    });
+
+    it('recognizes octal byte groups', () => {
+        expect(d.confidence(encoded)).toBeGreaterThan(0);
+    });
+
+    it('rejects values outside printable ASCII bytes', () => {
+        expect(d.confidence('400 400')).toBe(0);
+        expect(d.decode('400 400')).toBeNull();
+    });
+});
+
 describe('UrlDecoder', () => {
     const d = new UrlDecoder();
 
@@ -115,6 +136,10 @@ describe('ROT47Decoder', () => {
         expect(d.confidence('48656c6c6f20526173627572')).toBe(0);
     });
 
+    it('does not claim whitespace-separated decimal ASCII as ROT47', () => {
+        expect(d.confidence('065 066 067')).toBe(0);
+    });
+
     it.each(['P@ssw0rd!2024', 'sk-1234567890abcdef', 'ghp_abcdefghijklmnopqrstuvwxyz123456'])(
         'does not claim password or API-key-like input as ROT47: %s',
         (input) => {
@@ -130,9 +155,9 @@ describe('ROT47Decoder', () => {
 describe('decodeRegistry + registerDecoders', () => {
     beforeAll(() => registerDecoders());
 
-    it('registers all 19 decoders (idempotently)', () => {
+    it('registers all 20 decoders (idempotently)', () => {
         registerDecoders(); // second call should be a no-op
-        expect(decodeRegistry.getAll()).toHaveLength(19);
+        expect(decodeRegistry.getAll()).toHaveLength(20);
     });
 
     it('looks up a decoder by name', () => {
@@ -174,12 +199,35 @@ describe('DecodePipeline', () => {
     });
 
     it.each([
+        ['Japanese', '5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ', '日本語のテキストです'],
+        ['Cyrillic', Buffer.from('Привет, мир!', 'utf8').toString('base64'), 'Привет, мир!'],
+    ])('auto-detects Base64 containing %s text', (_script, input, expected) => {
+        const result = decodePipeline.decode(input);
+
+        expect(result.finalOutput).toBe(expected);
+        expect(result.steps.map((step) => step.decoderName)).toEqual(['Base64']);
+        expect(decodePipeline.identify(input).matches.map((match) => match.name)).toContain(
+            'Base64'
+        );
+    });
+
+    it.each([
         ['01001000 01101001', 'Hi'],
         ['0100100001100101011011000110110001101111', 'Hello'],
     ])('prefers readable binary over a hash-shaped bit string', (input, expected) => {
         const result = decodePipeline.decode(input);
         expect(result.steps[0]!.decoderName).toBe('Binary');
         expect(result.finalOutput).toBe(expected);
+    });
+
+    it('auto-detects octal bytes without treating decimal ASCII as octal', () => {
+        const octal = decodePipeline.decode('110 145 154 154 157 040 127 157 162 154 144');
+        expect(octal.steps[0]!.decoderName).toBe('Octal');
+        expect(octal.finalOutput).toBe('Hello World');
+
+        const decimal = decodePipeline.decode('065 066 067');
+        expect(decimal.steps[0]!.decoderName).toBe('ASCII');
+        expect(decimal.finalOutput).toBe('ABC');
     });
 
     it('still identifies a conventional MD5 hash', () => {
@@ -195,6 +243,19 @@ describe('DecodePipeline', () => {
         expect(result.finalOutput).toContain('CRC-64');
         expect(result.finalOutput).toContain('Bit Length: 64');
         expect(result.finalOutput).not.toContain('CRC16');
+    });
+
+    it('uses an isolated registry without changing the default registry', () => {
+        const registry = new DecodeRegistry();
+        registry.register(new HexDecoder());
+        const pipeline = new DecodePipeline(registry);
+        const base64 = 'SGVsbG8gV29ybGQ=';
+
+        expect(pipeline.decode('48656c6c6f').finalOutput).toBe('Hello');
+        expect(pipeline.decode(base64).finalOutput).toBe(base64);
+        expect(pipeline.decode(base64, { forceDecoder: 'Base64' }).steps).toEqual([]);
+        expect(pipeline.identify(base64).matches).toEqual([]);
+        expect(decodePipeline.decode(base64).finalOutput).toBe('Hello World');
     });
 
     it('returns the original input when nothing decodes', () => {

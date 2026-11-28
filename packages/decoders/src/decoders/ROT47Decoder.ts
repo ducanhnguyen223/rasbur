@@ -8,7 +8,13 @@ export class ROT47Decoder extends Decoder {
     readonly name = 'ROT47';
 
     confidence(input: string): number {
-        if (!PRINTABLE_ASCII.test(input) || /^[\da-f]+$/i.test(input)) return 0;
+        if (
+            !PRINTABLE_ASCII.test(input) ||
+            /^[\da-f]+$/i.test(input) ||
+            /^\d+(?:[\s,]+\d+)+$/.test(input)
+        ) {
+            return 0;
+        }
 
         const decoded = this.rotate(input);
         const inputLetters = input.match(/[a-z]/gi)?.length ?? 0;

@@ -67,6 +67,20 @@ decodePipeline.decode(input, {
 
 A single call is also capped at two seconds of wall-clock time.
 
+### Isolating decoders
+
+Pass a `DecodeRegistry` to create a pipeline that only uses the decoders registered in that instance. Pipelines without an argument continue to use the shared registry.
+
+```ts
+import { DecodePipeline, DecodeRegistry, HexDecoder } from '@rasbur/decoders';
+
+const registry = new DecodeRegistry();
+registry.register(new HexDecoder());
+const pipeline = new DecodePipeline(registry);
+
+pipeline.decode('48656c6c6f').finalOutput; // 'Hello'
+```
+
 ## Writing your own decoder
 
 Extend `Decoder` and register it. It then takes part in detection like any built-in.
@@ -98,8 +112,8 @@ returns the decoded string, or `null` if it cannot.
 
 ## Built-in decoders
 
-Base64 (including base64url), Base32, Base58, Base85, Hex, Binary, URL, ASCII, Morse
-Code, ROT13, ROT47, Caesar Cipher, JWT, Unicode Escape, HTML Entity, Punycode,
+Base64 (including base64url), Base32, Base58, Base85, Hex, Binary, Octal, URL, ASCII,
+Morse Code, ROT13, ROT47, Caesar Cipher, JWT, Unicode Escape, HTML Entity, Punycode,
 Quoted-Printable, JSON Stringify, and a hash identifier for MD5, SHA-1, SHA-256 and
 SHA-512.
 

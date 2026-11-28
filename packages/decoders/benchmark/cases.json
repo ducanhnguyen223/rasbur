@@ -1,0 +1,265 @@
+[
+    {
+        "category": "decode",
+        "input": "SGVsbG8gV29ybGQ=",
+        "expect": "Hello World",
+        "layers": ["Base64"]
+    },
+    {
+        "category": "decode",
+        "input": "eyJ1c2VyIjoiYWRtaW4iLCJyb2xlIjoiZWRpdG9yIn0",
+        "expect": "{\"user\":\"admin\",\"role\":\"editor\"}",
+        "layers": ["Base64"]
+    },
+    {
+        "category": "decode",
+        "input": "48656c6c6f20576f726c64",
+        "expect": "Hello World",
+        "layers": ["Hex"]
+    },
+    {
+        "category": "decode",
+        "input": "48 65 6c 6c 6f 20 57 6f 72 6c 64",
+        "expect": "Hello World",
+        "layers": ["Hex"]
+    },
+    {
+        "category": "decode",
+        "input": "48 65 6c 6c 6f 20 57 6f 72 6c 64 21 21 21 21 21",
+        "expect": "Hello World!!!!!",
+        "layers": ["Hex"],
+        "note": "spaced hex bytes that total 32 chars, issue #19"
+    },
+    {
+        "category": "decode",
+        "input": "01001000 01101001",
+        "expect": "Hi",
+        "layers": ["Binary"]
+    },
+    {
+        "category": "decode",
+        "input": "72 101 108 108 111",
+        "expect": "Hello",
+        "layers": ["ASCII"]
+    },
+    {
+        "category": "decode",
+        "input": "110 145 154 154 157 040 127 157 162 154 144",
+        "expect": "Hello World",
+        "layers": ["Octal"]
+    },
+    {
+        "category": "decode",
+        "input": "106 114 101 107",
+        "expect": "FLAG",
+        "layers": ["Octal"],
+        "note": "all groups are also valid decimal ASCII"
+    },
+    {
+        "category": "decode",
+        "input": "hello%20world%21",
+        "expect": "hello world!",
+        "layers": ["URL"]
+    },
+    {
+        "category": "decode",
+        "input": "JBSWY3DPEBLW64TMMQ======",
+        "expect": "Hello World",
+        "layers": ["Base32"]
+    },
+    {
+        "category": "decode",
+        "input": "JxF12TrwUP45BMd",
+        "expect": "Hello World",
+        "layers": ["Base58"]
+    },
+    {
+        "category": "decode",
+        "input": "87cURD]i,\"Ebo80",
+        "expect": "Hello World!",
+        "layers": ["Base85"]
+    },
+    {
+        "category": "decode",
+        "input": ".... . .-.. .-.. ---",
+        "expect": "HELLO",
+        "layers": ["Morse"]
+    },
+    {
+        "category": "decode",
+        "input": "&lt;b&gt;bold&lt;/b&gt;",
+        "expect": "<b>bold</b>",
+        "layers": ["HTML Entity"]
+    },
+    {
+        "category": "decode",
+        "input": "\\u0048\\u0065\\u006c\\u006c\\u006f",
+        "expect": "Hello",
+        "layers": ["Unicode Escape"]
+    },
+    {
+        "category": "decode",
+        "input": "xn--mnchen-3ya",
+        "expect": "münchen",
+        "layers": ["Punycode"]
+    },
+    {
+        "category": "decode",
+        "input": "caf=C3=A9",
+        "expect": "café",
+        "layers": ["Quoted-Printable"]
+    },
+    {
+        "category": "decode",
+        "input": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+        "layers": ["JWT"]
+    },
+    {
+        "category": "cipher",
+        "input": "Uryyb Jbeyq",
+        "expect": "Hello World"
+    },
+    {
+        "category": "cipher",
+        "input": "wkh vhfuhw phhwlqj lv dw wkh rog fkxufk wrqljkw",
+        "expect": "the secret meeting is at the old church tonight"
+    },
+    {
+        "category": "cipher",
+        "input": "pb sdvvzrug lv klgghq lq wkh jdughq",
+        "expect": "my password is hidden in the garden"
+    },
+    {
+        "category": "cipher",
+        "input": "dof kpk aolf ayf av msf vcly aol zrf",
+        "expect": "why did they try to fly over the sky"
+    },
+    {
+        "category": "cipher",
+        "input": "E96 7=28 :D 4E7LC@Ecf0:D07F?N",
+        "expect": "the flag is ctf{rot47_is_fun}",
+        "layers": ["ROT47"]
+    },
+    {
+        "category": "stacked",
+        "input": "NDg2NTZjNmM2ZjIwNTc2ZjcyNmM2NA==",
+        "expect": "Hello World",
+        "layers": ["Base64", "Hex"]
+    },
+    {
+        "category": "stacked",
+        "input": "aGVsbG8lMjB3b3JsZCUyMQ==",
+        "expect": "hello world!",
+        "layers": ["Base64", "URL"]
+    },
+    {
+        "category": "stacked",
+        "input": "6332566a636d56304947316c63334e685a32553d",
+        "expect": "secret message",
+        "layers": ["Hex", "Base64"]
+    },
+    {
+        "category": "unicode",
+        "input": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
+        "expect": "日本語のテキストです",
+        "layers": ["Base64"]
+    },
+    {
+        "category": "unicode",
+        "input": "0J/RgNC40LLQtdGCLCDQvNC40YAh",
+        "expect": "Привет, мир!",
+        "layers": ["Base64"]
+    },
+    {
+        "category": "unicode",
+        "input": "2YXYsdit2KjYpyDYqNin2YTYudin2YTZhQ==",
+        "expect": "مرحبا بالعالم",
+        "layers": ["Base64"]
+    },
+    {
+        "category": "unicode",
+        "input": "d09fd180d0b8d0b2d0b5d1822c20d0bcd0b8d18021",
+        "expect": "Привет, мир!",
+        "layers": ["Hex"]
+    },
+    {
+        "category": "hash",
+        "input": "5d41402abc4b2a76b9719d911017c592",
+        "layers": ["Hash"]
+    },
+    {
+        "category": "hash",
+        "input": "5d41402a bc4b2a76 b9719d91 1017c592",
+        "layers": ["Hash"]
+    },
+    {
+        "category": "hash",
+        "input": "2d711642b726b04401627ca9fbac32f5c8530fb1903cc4db02258717921a4881",
+        "layers": ["Hash"]
+    },
+    {
+        "category": "trap",
+        "input": "hello world",
+        "expect": null
+    },
+    {
+        "category": "trap",
+        "input": "just some words",
+        "expect": null
+    },
+    {
+        "category": "trap",
+        "input": "1234567890",
+        "expect": null
+    },
+    {
+        "category": "trap",
+        "input": "https://example.com/path?q=1",
+        "expect": null
+    },
+    {
+        "category": "trap",
+        "input": "AKIAIOSFODNN7EXAMPLE",
+        "expect": null
+    },
+    {
+        "category": "trap",
+        "input": "P@ssw0rd!2024",
+        "expect": null
+    },
+    {
+        "category": "trap",
+        "input": "550e8400-e29b-41d4-a716-446655440000",
+        "expect": null,
+        "note": "UUID, not an MD5"
+    },
+    {
+        "category": "trap",
+        "input": "deadbeef cafebabe",
+        "expect": null
+    },
+    {
+        "category": "trap",
+        "input": "Svool Dliow, gsrh rh z gvhg",
+        "expect": null,
+        "note": "Atbash, issue #20"
+    },
+    {
+        "category": "trap",
+        "input": "PoZbP1VwKIwwHyfo2uVOsJWD",
+        "expect": null,
+        "note": "random token"
+    },
+    {
+        "category": "trap",
+        "input": "hOPtQZxWOd0YRrCPrcCYXK6w",
+        "expect": null,
+        "note": "random token"
+    },
+    {
+        "category": "trap",
+        "input": "WYhZfTUlKLocncOV+8vKVbpg",
+        "expect": null,
+        "note": "random token"
+    }
+]
