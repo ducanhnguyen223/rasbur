@@ -92,7 +92,6 @@ rasbur/
 │   ├── decoders/           Core decoding engine, published to npm
 │   ├── mcp/                MCP server, published to npm
 │   ├── shared/             Shared types and Zod schemas
-│   ├── eslint-config/
 │   └── typescript-config/
 ```
 
