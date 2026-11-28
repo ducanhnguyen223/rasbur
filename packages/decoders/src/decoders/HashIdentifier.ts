@@ -16,7 +16,13 @@ function normalizeHashInput(input: string): string | null {
     if (groups.length > 1) {
         const groupLength = groups[0]?.length;
         // Fewer than four groups are too ambiguous to distinguish a wrapped hash from unrelated hex words.
-        if (groups.length < 4 || groups.some((group) => group.length !== groupLength)) return null;
+        if (
+            groups.length < 4 ||
+            groupLength === 2 ||
+            groups.some((group) => group.length !== groupLength)
+        ) {
+            return null;
+        }
     }
 
     const cleanInput = input.replace(/[\s\-:]/g, '');

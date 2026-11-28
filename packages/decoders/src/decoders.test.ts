@@ -206,6 +206,17 @@ describe('HashIdentifier grouping', () => {
         expect(d.confidence(input)).toBeGreaterThan(0);
         expect(d.decode(input)).toContain('MD5');
     });
+
+    it('leaves space-separated hex bytes to the Hex decoder', () => {
+        const input = '48 65 6c 6c 6f 20 57 6f 72 6c 64 21 21 21 21 21';
+        expect(d.confidence(input)).toBe(0);
+        expect(d.decode(input)).toBeNull();
+
+        registerDecoders();
+        const result = decodePipeline.decode(input);
+        expect(result.steps[0]?.decoderName).toBe('Hex');
+        expect(result.finalOutput).toBe('Hello World!!!!!');
+    });
 });
 
 describe('plaintextScore control characters', () => {
