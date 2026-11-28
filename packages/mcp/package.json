@@ -1,6 +1,7 @@
 {
     "name": "@rasbur/mcp",
-    "version": "0.1.0",
+    "version": "0.1.1",
+    "mcpName": "io.github.omanshchoudhary/rasbur",
     "description": "MCP server that gives AI agents a decode tool. Identifies encodings, unwraps stacked layers, and says when it isn't sure.",
     "license": "MIT",
     "author": "Omansh Choudhary",
