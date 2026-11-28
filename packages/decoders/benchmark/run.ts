@@ -72,3 +72,62 @@ for (const { c, outcome, layers, output } of failures) {
     console.log(`  expected: ${expected}`);
     console.log(`  got:      ${got}\n`);
 }
+
+if (process.argv.includes('--cyberchef') || process.env.npm_config_cyberchef === 'true') {
+    const { runMagic, MAGIC_ARGS } = await import('./cyberchef.js');
+    const comparable = results.filter((r) => r.c.expect !== undefined);
+    const magic = await runMagic(comparable.map((r) => r.c.input));
+
+    const rows = comparable.map((r, i) => {
+        const expect = r.c.expect ?? null;
+        const rasbur = r.layers.length === 0 ? null : r.output;
+        const chef = magic[i].output;
+        return { r, expect, rasbur, chef, recipe: magic[i].recipe };
+    });
+
+    const score = (pick: (row: (typeof rows)[number]) => boolean, subset = rows): string => {
+        const ok = subset.filter(pick).length;
+        const pct = subset.length ? ((ok / subset.length) * 100).toFixed(1) : '0.0';
+        return `${ok}/${subset.length} (${pct}%)`;
+    };
+    const rasburOk = (row: (typeof rows)[number]) => row.rasbur === row.expect;
+    const chefOk = (row: (typeof rows)[number]) => row.chef === row.expect;
+    const show = (text: string | null) =>
+        text === null ? 'nothing' : JSON.stringify(text.slice(0, 60));
+
+    console.log(`CyberChef Magic comparison (args ${JSON.stringify(MAGIC_ARGS)})`);
+    console.log(
+        `comparable: ${rows.length}/${results.length} cases, ${results.length - rows.length} layers-only n/a\n`
+    );
+    console.log(`  Rasbur     ${score(rasburOk)}`);
+    console.log(`  CyberChef  ${score(chefOk)}`);
+    console.log(
+        `  both right ${rows.filter((x) => rasburOk(x) && chefOk(x)).length}   only Rasbur ${
+            rows.filter((x) => rasburOk(x) && !chefOk(x)).length
+        }   only CyberChef ${rows.filter((x) => !rasburOk(x) && chefOk(x)).length}   both wrong ${
+            rows.filter((x) => !rasburOk(x) && !chefOk(x)).length
+        }\n`
+    );
+
+    for (const category of categories) {
+        const subset = rows.filter((x) => x.r.c.category === category);
+        const cells = subset.length
+            ? `rasbur ${score(rasburOk, subset).padEnd(16)} cyberchef ${score(chefOk, subset)}`
+            : 'n/a';
+        console.log(`  ${category.padEnd(10)} ${cells}`);
+    }
+
+    const disagreements = rows.filter((x) => x.rasbur !== x.chef);
+    console.log(`\nDisagreements: ${disagreements.length}\n`);
+    for (const { r, expect, rasbur, chef, recipe } of disagreements) {
+        const winner = rasbur === expect ? 'rasbur' : chef === expect ? 'cyberchef' : 'neither';
+        console.log(`[${r.c.category}] ${r.c.input.slice(0, 70)}   (${winner})`);
+        console.log(`  expected:  ${show(expect)}`);
+        console.log(
+            `  rasbur:    ${r.layers.length ? `${r.layers.join(' > ')} -> ` : ''}${show(rasbur)}`
+        );
+        console.log(
+            `  cyberchef: ${recipe.length ? `${recipe.join(' > ')} -> ` : ''}${show(chef)}\n`
+        );
+    }
+}
