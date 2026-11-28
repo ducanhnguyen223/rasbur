@@ -115,6 +115,13 @@ describe('ROT47Decoder', () => {
         expect(d.confidence('48656c6c6f20526173627572')).toBe(0);
     });
 
+    it.each(['P@ssw0rd!2024', 'sk-1234567890abcdef', 'ghp_abcdefghijklmnopqrstuvwxyz123456'])(
+        'does not claim password or API-key-like input as ROT47: %s',
+        (input) => {
+            expect(d.confidence(input)).toBe(0);
+        }
+    );
+
     it('returns null for input outside printable ASCII', () => {
         expect(d.decode('encoded\ntext')).toBeNull();
     });

@@ -2,6 +2,7 @@ import { Decoder } from '../base/Decoder.js';
 import { englishLikeness } from '../utils/textScore.js';
 
 const PRINTABLE_ASCII = /^[\x20-\x7E]+$/;
+const MINIMUM_TEXT_SHARE = 0.7;
 
 export class ROT47Decoder extends Decoder {
     readonly name = 'ROT47';
@@ -12,8 +13,9 @@ export class ROT47Decoder extends Decoder {
         const decoded = this.rotate(input);
         const inputLetters = input.match(/[a-z]/gi)?.length ?? 0;
         const decodedLetters = decoded.match(/[a-z]/gi)?.length ?? 0;
+        const decodedTextShare = (decoded.match(/[a-z ]/gi)?.length ?? 0) / decoded.length;
 
-        if (decodedLetters / input.length < 0.6 || decodedLetters <= inputLetters) return 0;
+        if (decodedTextShare < MINIMUM_TEXT_SHARE || decodedLetters <= inputLetters) return 0;
         return englishLikeness(decoded) >= 0.8 ? 0.85 : 0;
     }
 
