@@ -131,3 +131,9 @@ if (process.argv.includes('--cyberchef') || process.env.npm_config_cyberchef ===
         );
     }
 }
+
+const min = Number(process.env.BENCHMARK_MIN ?? Number.NaN);
+if (Number.isFinite(min) && passed < min) {
+    console.log(`Benchmark below minimum: ${passed} < ${min}`);
+    process.exit(1);
+}
