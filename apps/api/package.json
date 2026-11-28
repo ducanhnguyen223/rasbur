@@ -13,13 +13,13 @@
   "dependencies": {
     "@rasbur/decoders": "*",
     "@rasbur/shared": "*",
-    "@upstash/redis": "^1.41.0",
+    "@upstash/redis": "^1.41.1",
     "cors": "^2.8.5",
     "diff": "^9.0.0",
     "dotenv": "^16.4.5",
     "express": "^5.3.0",
     "helmet": "^8.3.0",
-    "jose": "^6.2.15",
+    "jose": "^6.2.18",
     "mongoose": "^8.8.0",
     "passport": "^0.7.0",
     "passport-github2": "^0.1.12",
@@ -44,7 +44,7 @@
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "@vitest/coverage-v8": "^3.2.6",
-    "supertest": "^7.3.1",
-    "vitest": "^5.1.0"
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }
