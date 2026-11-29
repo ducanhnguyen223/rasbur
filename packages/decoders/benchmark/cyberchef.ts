@@ -52,18 +52,24 @@ export interface MagicResult {
 export const runMagic = async (inputs: string[]): Promise<MagicResult[]> => {
     const chef = await loadChef();
     const results: MagicResult[] = [];
-    for (const input of inputs) {
-        try {
-            const top = (await chef.magic(input, MAGIC_ARGS)).value[0];
-            if (!top || top.recipe.length === 0) {
-                results.push({ recipe: [], output: null });
-                continue;
+    const write = process.stderr.write;
+    process.stderr.write = () => true;
+    try {
+        for (const input of inputs) {
+            try {
+                const top = (await chef.magic(input, MAGIC_ARGS)).value[0];
+                if (!top || top.recipe.length === 0) {
+                    results.push({ recipe: [], output: null });
+                    continue;
+                }
+                const output = (await chef.bake(input, top.recipe)).toString();
+                results.push({ recipe: top.recipe.map((step) => step.op), output });
+            } catch (err) {
+                results.push({ recipe: ['error'], output: `error: ${(err as Error).message}` });
             }
-            const output = (await chef.bake(input, top.recipe)).toString();
-            results.push({ recipe: top.recipe.map((step) => step.op), output });
-        } catch (err) {
-            results.push({ recipe: ['error'], output: `error: ${(err as Error).message}` });
         }
+    } finally {
+        process.stderr.write = write;
     }
     return results;
 };
