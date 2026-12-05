@@ -51,11 +51,24 @@ export class HashIdentifier extends Decoder {
                 return 0.35;
             }
 
+            // A real digest is random bytes, so hex that decodes to printable
+            // ASCII is almost certainly wrapped text, such as hex of Base64.
+            // Let the Hex decoder claim it instead.
+            if (this.isPrintableHex(cleanInput)) return 0.3;
+
             if (len === 32 || len === 64) return 0.95;
             return 0.9;
         }
 
         return 0;
+    }
+
+    private isPrintableHex(hex: string): boolean {
+        for (let i = 0; i < hex.length; i += 2) {
+            const byte = parseInt(hex.substring(i, i + 2), 16);
+            if (byte < 0x20 || byte > 0x7e) return false;
+        }
+        return true;
     }
 
     decode(input: string): string | null {

@@ -204,6 +204,13 @@ describe('DecodePipeline', () => {
         expect(result.finalOutput).toContain('MD5');
     });
 
+    it('decodes hex of Base64 instead of identifying a 40-character hash', () => {
+        const result = decodePipeline.decode('6332566a636d56304947316c63334e685a32553d');
+        expect(result.steps[0]!.decoderName).toBe('Hex');
+        expect(result.steps.map((step) => step.decoderName)).toEqual(['Hex', 'Base64']);
+        expect(result.finalOutput).toBe('secret message');
+    });
+
     it('names a 16-character hex string as a 64-bit hash, not CRC16', () => {
         const result = decodePipeline.decode('deadbeefcafebabe');
         expect(result.steps[0]!.decoderName).toBe('Hash');
