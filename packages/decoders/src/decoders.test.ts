@@ -13,6 +13,7 @@ import {
     registerDecoders,
     decodePipeline,
     plaintextScore,
+    HashIdentifier,
 } from './index.js';
 import { decodeBase64, bytesToUtf8, decodeBase64Text } from './utils/base64.js';
 
@@ -247,6 +248,32 @@ describe('DecodePipeline', () => {
             expect(decodePipeline.identify(text).matches).toEqual([]);
         }
     );
+});
+
+describe('HashIdentifier grouping', () => {
+    const d = new HashIdentifier();
+
+    it('rejects two unrelated whitespace-separated hex words', () => {
+        expect(d.confidence('deadbeef cafebabe')).toBe(0);
+        expect(d.decode('deadbeef cafebabe')).toBeNull();
+    });
+
+    it('keeps consistently grouped hash output recognizable', () => {
+        const input = '5d41402a bc4b2a76 b9719d91 1017c592';
+        expect(d.confidence(input)).toBeGreaterThan(0);
+        expect(d.decode(input)).toContain('MD5');
+    });
+
+    it('leaves space-separated hex bytes to the Hex decoder', () => {
+        const input = '48 65 6c 6c 6f 20 57 6f 72 6c 64 21 21 21 21 21';
+        expect(d.confidence(input)).toBe(0);
+        expect(d.decode(input)).toBeNull();
+
+        registerDecoders();
+        const result = decodePipeline.decode(input);
+        expect(result.steps[0]?.decoderName).toBe('Hex');
+        expect(result.finalOutput).toBe('Hello World!!!!!');
+    });
 });
 
 describe('plaintextScore control characters', () => {
