@@ -15,7 +15,6 @@ import {
     registerDecoders,
     decodePipeline,
     plaintextScore,
-    HashIdentifier,
 } from './index.js';
 import { decodeBase64, bytesToUtf8, decodeBase64Text } from './utils/base64.js';
 
