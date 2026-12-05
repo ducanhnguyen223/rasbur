@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, vi } from 'vitest';
 import {
     Base64Decoder,
     HexDecoder,
+    HashIdentifier,
     BinaryDecoder,
     OctalDecoder,
     UrlDecoder,
@@ -178,6 +179,13 @@ describe('DecodePipeline', () => {
         const decimal = decodePipeline.decode('065 066 067');
         expect(decimal.steps[0]!.decoderName).toBe('ASCII');
         expect(decimal.finalOutput).toBe('ABC');
+    });
+
+    it('does not classify a canonical UUID as MD5', () => {
+        const decoder = new HashIdentifier();
+        const uuid = '  550e8400-e29b-41d4-a716-446655440000  ';
+        expect(decoder.confidence(uuid)).toBe(0);
+        expect(decoder.decode(uuid)).toBeNull();
     });
 
     it('still identifies a conventional MD5 hash', () => {
