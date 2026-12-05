@@ -7,6 +7,7 @@ import {
     OctalDecoder,
     UrlDecoder,
     ROT13Decoder,
+    QuotedPrintableDecoder,
     CaesarCipherDecoder,
     decodeRegistry,
     DecodePipeline,
@@ -17,6 +18,15 @@ import {
     HashIdentifier,
 } from './index.js';
 import { decodeBase64, bytesToUtf8, decodeBase64Text } from './utils/base64.js';
+
+describe('QuotedPrintableDecoder', () => {
+    it('decodes UTF-8 byte runs across soft line breaks', () => {
+        const decoder = new QuotedPrintableDecoder();
+        expect(decoder.decode('caf=C3=\r\n=A9 =F0=9F=98=80')).toBe('café 😀');
+        expect(decoder.decode('á =3D')).toBe('á =');
+        expect(decoder.decode('plain')).toBeNull();
+    });
+});
 
 describe('Base64Decoder', () => {
     const d = new Base64Decoder();
