@@ -142,6 +142,9 @@ Zod, Vitest and Playwright.
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and
 [SECURITY.md](SECURITY.md) to report a vulnerability.
 
+Rasbur is maintained on a best-effort basis, so reviews may take a few weeks. Pull requests
+that pass CI and raise the benchmark score get merged.
+
 ## License
 
 MIT. Copyright Omansh Choudhary. See [LICENSE](LICENSE).
