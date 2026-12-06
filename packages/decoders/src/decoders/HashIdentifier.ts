@@ -1,5 +1,7 @@
 import { Decoder } from '../base/Decoder.js';
 
+const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 const HASH_TYPES: Record<number, string> = {
     8: 'CRC32',
     16: 'CRC-64 / half MD5',
@@ -11,15 +13,32 @@ const HASH_TYPES: Record<number, string> = {
     128: 'SHA-512',
 };
 
+function normalizeHashInput(input: string): string | null {
+    const groups = input.trim().split(/\s+/);
+    if (groups.length > 1) {
+        const groupLength = groups[0]?.length;
+        // Fewer than four groups are too ambiguous to distinguish a wrapped hash from unrelated hex words.
+        if (
+            groups.length < 4 ||
+            groupLength === 2 ||
+            groups.some((group) => group.length !== groupLength)
+        ) {
+            return null;
+        }
+    }
+
+    const cleanInput = input.replace(/[\s\-:]/g, '');
+    return /^[a-fA-F0-9]+$/.test(cleanInput) ? cleanInput : null;
+}
+
 export class HashIdentifier extends Decoder {
     readonly name = 'Hash';
 
     confidence(input: string): number {
-        if (!input) return 0;
+        if (!input || UUID.test(input.trim())) return 0;
 
-        const cleanInput = input.replace(/[\s\-:]/g, '');
-
-        if (!/^[a-fA-F0-9]+$/.test(cleanInput)) return 0;
+        const cleanInput = normalizeHashInput(input);
+        if (!cleanInput) return 0;
 
         const len = cleanInput.length;
 
@@ -32,6 +51,11 @@ export class HashIdentifier extends Decoder {
                 return 0.35;
             }
 
+            // A real digest is random bytes, so hex that decodes to printable
+            // ASCII is almost certainly wrapped text, such as hex of Base64.
+            // Let the Hex decoder claim it instead.
+            if (this.isPrintableHex(cleanInput)) return 0.3;
+
             if (len === 32 || len === 64) return 0.95;
             return 0.9;
         }
@@ -39,9 +63,20 @@ export class HashIdentifier extends Decoder {
         return 0;
     }
 
+    private isPrintableHex(hex: string): boolean {
+        for (let i = 0; i < hex.length; i += 2) {
+            const byte = parseInt(hex.substring(i, i + 2), 16);
+            if (byte < 0x20 || byte > 0x7e) return false;
+        }
+        return true;
+    }
+
     decode(input: string): string | null {
+        if (UUID.test(input.trim())) return null;
+
         try {
-            const cleanInput = input.replace(/[\s\-:]/g, '');
+            const cleanInput = normalizeHashInput(input);
+            if (!cleanInput) return null;
             const len = cleanInput.length;
 
             const hashType = HASH_TYPES[len];

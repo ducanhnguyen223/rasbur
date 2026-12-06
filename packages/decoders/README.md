@@ -119,9 +119,9 @@ SHA-512.
 
 ## Limitations
 
-Output scoring is tuned for ASCII and English text, so decoded output in other scripts
-scores low and may be rejected. There is no entropy-based detection, and Caesar is the
-only brute-forced cipher.
+Output scoring is tuned for English. Text in non-Latin scripts such as Japanese or Cyrillic
+is scored by script share, but other languages can still score low and be rejected. There
+is no entropy-based detection, and Caesar is the only brute-forced cipher.
 
 ## License
 

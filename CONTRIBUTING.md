@@ -37,7 +37,8 @@ Never commit `.env` files or real credentials.
 
 ## Before a pull request
 
-CI runs these two commands on every pull request, so run them first:
+CI runs these two commands on every pull request, along with the accuracy benchmark, so
+run them first:
 
 ```bash
 npm run build
@@ -59,6 +60,10 @@ The engine has three rules that matter more than coverage of a new format:
 - **No Node-only APIs.** The engine runs in browsers too, so `Buffer` is not available.
 
 Tests go in `packages/decoders/src/decoders.test.ts`.
+
+Decoder changes must not lower the benchmark score. Run `npm run benchmark` locally before
+opening a pull request. If your change fixes cases, raise `BENCHMARK_MIN` in
+`.github/workflows/ci.yml` to the new passing count in the same pull request.
 
 ## Commits
 

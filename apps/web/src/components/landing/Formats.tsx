@@ -51,6 +51,12 @@ const FORMATS: FormatSpecimen[] = [
         output: 'Rasbur',
     },
     {
+        name: 'Octal',
+        decoder: 'Octal',
+        input: '122 141 163 142 165 162 040 167 157 162 153 163',
+        output: 'Rasbur works',
+    },
+    {
         name: 'URL',
         decoder: 'URL',
         input: 'hello%20rasbur%21',
@@ -126,9 +132,9 @@ const MD5_SPECIMEN = {
 export default function Formats() {
     return (
         <section className="rb-section fm-section">
-            <SectionBar path="~/formats" fact="18 decoders" />
+            <SectionBar path="~/formats" fact="19 decoders" />
             <h2 className="rb-h2 fm-title">
-                Eighteen formats. <span className="rb-accent">Plus any you add.</span>
+                Nineteen formats. <span className="rb-accent">Plus any you add.</span>
             </h2>
 
             <div className="fm-grid">

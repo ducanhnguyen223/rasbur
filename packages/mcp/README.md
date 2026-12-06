@@ -8,7 +8,8 @@ Models decode short base64 reasonably well and quietly corrupt long strings, los
 across stacked layers, and almost never say "I don't know". This runs the real thing and
 returns nothing when the input is not actually encoded.
 
-Runs locally over stdio. No API key, no network calls, nothing hosted.
+Runs locally over stdio. No API key, no network calls, nothing hosted. Listed on the
+official MCP Registry as `io.github.omanshchoudhary/rasbur`.
 
 ## Setup
 
@@ -28,9 +29,15 @@ Add it to your client's MCP config:
 }
 ```
 
-The config file differs per client. Claude Code uses `.mcp.json` in the project root or
-`claude mcp add`, Cursor uses `.cursor/mcp.json`, Claude Desktop uses
-`claude_desktop_config.json`. Check your client's docs for the exact path.
+Each client reads a file with the same `mcpServers` object, with one VS Code variation:
+
+- Claude Desktop: `claude_desktop_config.json`, under `~/Library/Application Support/Claude`
+  on macOS or `%APPDATA%\Claude` on Windows.
+- Claude Code: `.mcp.json` in the project root, or run
+  `claude mcp add rasbur -- npx -y @rasbur/mcp`.
+- Cursor: `.cursor/mcp.json` in the project, or `~/.cursor/mcp.json` for every project.
+- VS Code: `.vscode/mcp.json` in the workspace, with a `servers` key instead of
+  `mcpServers` and `"type": "stdio"` in the entry.
 
 No install step. `npx` fetches the package on first run.
 
@@ -84,10 +91,10 @@ Lists every supported encoding with a description of each. Takes no arguments.
 
 ## Supported encodings
 
-Base64 (including base64url), Base32, Base58, Base85, hex, binary, URL encoding, ASCII
-codes, Morse, ROT13, Caesar cipher, JWT, Unicode escapes, HTML entities, Punycode,
-quoted-printable, JSON string escapes, and hash identification for MD5, SHA-1, SHA-256
-and SHA-512.
+Base64 (including base64url), Base32, Base58, Base85, hex, binary, octal, URL encoding,
+ASCII codes, Morse, ROT13, Caesar cipher, JWT, Unicode escapes, HTML entities, Punycode,
+quoted-printable, JSON string escapes, and hash identification for MD5, SHA-1, SHA-256 and
+SHA-512.
 
 Detection runs on [`@rasbur/decoders`](https://www.npmjs.com/package/@rasbur/decoders),
 which scores both the shape of the input and the quality of the decoded output. That
@@ -95,8 +102,9 @@ second score is what lets it decline rather than guess.
 
 ## Limitations
 
-Output scoring is tuned for ASCII and English text, so decoded output in other scripts
-scores low and may be rejected. There is no entropy-based detection. A single decode call
+Output scoring is tuned for English. Text in non-Latin scripts such as Japanese or Cyrillic
+is scored by script share, but other languages can still score low and be rejected. There
+is no entropy-based detection. A single decode call
 is capped at two seconds.
 
 ## License

@@ -3,7 +3,17 @@ import { Link, useNavigate } from 'react-router-dom';
 import type { HistoryEntry } from '@rasbur/shared';
 import { api } from '@/services/api.js';
 
-const DECODER_TYPES = ['Hex', 'Base64', 'Morse', 'JWT', 'Binary', 'URL', 'ROT13', 'Caesar Cipher'];
+const DECODER_TYPES = [
+    'Hex',
+    'Base64',
+    'Morse',
+    'JWT',
+    'Binary',
+    'Octal',
+    'URL',
+    'ROT13',
+    'Caesar Cipher',
+];
 
 export default function HistoryPage() {
     const navigate = useNavigate();

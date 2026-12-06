@@ -2,11 +2,13 @@ import { describe, it, expect, beforeAll, vi } from 'vitest';
 import {
     Base64Decoder,
     HexDecoder,
+    HashIdentifier,
     BinaryDecoder,
     OctalDecoder,
     UrlDecoder,
     ROT13Decoder,
     ROT47Decoder,
+    QuotedPrintableDecoder,
     CaesarCipherDecoder,
     decodeRegistry,
     DecodePipeline,
@@ -16,6 +18,15 @@ import {
     plaintextScore,
 } from './index.js';
 import { decodeBase64, bytesToUtf8, decodeBase64Text } from './utils/base64.js';
+
+describe('QuotedPrintableDecoder', () => {
+    it('decodes UTF-8 byte runs across soft line breaks', () => {
+        const decoder = new QuotedPrintableDecoder();
+        expect(decoder.decode('caf=C3=\r\n=A9 =F0=9F=98=80')).toBe('café 😀');
+        expect(decoder.decode('á =3D')).toBe('á =');
+        expect(decoder.decode('plain')).toBeNull();
+    });
+});
 
 describe('Base64Decoder', () => {
     const d = new Base64Decoder();
@@ -248,10 +259,24 @@ describe('DecodePipeline', () => {
         expect(decimal.finalOutput).toBe('ABC');
     });
 
+    it('does not classify a canonical UUID as MD5', () => {
+        const decoder = new HashIdentifier();
+        const uuid = '  550e8400-e29b-41d4-a716-446655440000  ';
+        expect(decoder.confidence(uuid)).toBe(0);
+        expect(decoder.decode(uuid)).toBeNull();
+    });
+
     it('still identifies a conventional MD5 hash', () => {
         const result = decodePipeline.decode('5d41402abc4b2a76b9719d911017c592');
         expect(result.steps[0]!.decoderName).toBe('Hash');
         expect(result.finalOutput).toContain('MD5');
+    });
+
+    it('decodes hex of Base64 instead of identifying a 40-character hash', () => {
+        const result = decodePipeline.decode('6332566a636d56304947316c63334e685a32553d');
+        expect(result.steps[0]!.decoderName).toBe('Hex');
+        expect(result.steps.map((step) => step.decoderName)).toEqual(['Hex', 'Base64']);
+        expect(result.finalOutput).toBe('secret message');
     });
 
     it('names a 16-character hex string as a 64-bit hash, not CRC16', () => {
@@ -316,6 +341,32 @@ describe('DecodePipeline', () => {
             expect(decodePipeline.identify(text).matches).toEqual([]);
         }
     );
+});
+
+describe('HashIdentifier grouping', () => {
+    const d = new HashIdentifier();
+
+    it('rejects two unrelated whitespace-separated hex words', () => {
+        expect(d.confidence('deadbeef cafebabe')).toBe(0);
+        expect(d.decode('deadbeef cafebabe')).toBeNull();
+    });
+
+    it('keeps consistently grouped hash output recognizable', () => {
+        const input = '5d41402a bc4b2a76 b9719d91 1017c592';
+        expect(d.confidence(input)).toBeGreaterThan(0);
+        expect(d.decode(input)).toContain('MD5');
+    });
+
+    it('leaves space-separated hex bytes to the Hex decoder', () => {
+        const input = '48 65 6c 6c 6f 20 57 6f 72 6c 64 21 21 21 21 21';
+        expect(d.confidence(input)).toBe(0);
+        expect(d.decode(input)).toBeNull();
+
+        registerDecoders();
+        const result = decodePipeline.decode(input);
+        expect(result.steps[0]?.decoderName).toBe('Hex');
+        expect(result.finalOutput).toBe('Hello World!!!!!');
+    });
 });
 
 describe('plaintextScore control characters', () => {
@@ -431,6 +482,25 @@ describe('CaesarCipherDecoder', () => {
 
     it('rejects gibberish where no shift helps', () => {
         expect(d.confidence('qzkx vbnm jqzx')).toBe(0);
+    });
+
+    it('rejects Atbash text that shifts to common-letter soup (issue #20)', () => {
+        // Every frequency gate passes here: shift 23 yields
+        // "Pslli Aiflt, dpoe oe w dsed" with englishLikeness 1.0, so only the
+        // onset check can tell that none of those are words.
+        expect(d.confidence('Svool Dliow, gsrh rh z gvhg')).toBe(0);
+        expect(d.decode('Svool Dliow, gsrh rh z gvhg')).toBeNull();
+    });
+
+    it.each([
+        'my password is hidden in the garden',
+        'why did they try to fly over the sky',
+        'the flag for this ctf is hidden here',
+    ])('still decodes real English shifted by 3: %s', (plain) => {
+        const encoded = plain.replace(/[a-z]/g, (c) =>
+            String.fromCharCode(((c.charCodeAt(0) - 97 + 3) % 26) + 97)
+        );
+        expect(d.decode(encoded)).toBe(`[Shift: 23] ${plain}`);
     });
 });
 

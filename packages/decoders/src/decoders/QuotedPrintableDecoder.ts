@@ -1,4 +1,5 @@
 import { Decoder } from '../base/Decoder.js';
+import { bytesToUtf8 } from '../utils/base64.js';
 
 export class QuotedPrintableDecoder extends Decoder {
     readonly name = 'Quoted-Printable';
@@ -19,44 +20,13 @@ export class QuotedPrintableDecoder extends Decoder {
     }
 
     decode(input: string): string | null {
-        try {
-            let result = '';
-            let i = 0;
-
-            while (i < input.length) {
-                const char = input[i]!;
-
-                if (char === '=') {
-                    if (i + 1 < input.length && input[i + 1] === '\n') {
-                        i += 2;
-                        continue;
-                    }
-
-                    if (i + 2 < input.length) {
-                        const nextTwo = input[i + 1]! + input[i + 2]!;
-
-                        if (nextTwo === '\r\n') {
-                            i += 3;
-                            continue;
-                        }
-
-                        if (/^[0-9A-Fa-f]{2}$/.test(nextTwo)) {
-                            result += String.fromCharCode(parseInt(nextTwo, 16));
-                            i += 3;
-                            continue;
-                        }
-                    }
-                }
-
-                result += char;
-                i++;
-            }
-
-            if (result === input) return null;
-            return result;
-        } catch {
-            return null;
-        }
+        const unfolded = input.replace(/=\r?\n/g, '');
+        const result = unfolded.replace(/(?:=[0-9a-f]{2})+/gi, (run) => {
+            const escapes = run.slice(1).split('=');
+            const bytes = Uint8Array.from(escapes, (hex) => Number.parseInt(hex, 16));
+            return bytesToUtf8(bytes);
+        });
+        return result === input ? null : result;
     }
 
     explain(): string {

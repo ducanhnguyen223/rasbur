@@ -20,8 +20,8 @@ Free and open source under the MIT license.
 
 | Package                                                              | Version | Description                                   |
 | -------------------------------------------------------------------- | ------- | --------------------------------------------- |
-| [`@rasbur/decoders`](https://www.npmjs.com/package/@rasbur/decoders) | 0.1.3   | The decoding engine. No dependencies.         |
-| [`@rasbur/mcp`](https://www.npmjs.com/package/@rasbur/mcp)           | 0.1.0   | MCP server giving an AI agent a real decoder. |
+| [`@rasbur/decoders`](https://www.npmjs.com/package/@rasbur/decoders) | 0.2.0   | The decoding engine. No dependencies.         |
+| [`@rasbur/mcp`](https://www.npmjs.com/package/@rasbur/mcp)           | 0.1.2   | MCP server giving an AI agent a real decoder. |
 
 ### Use it in code
 
@@ -141,6 +141,9 @@ Zod, Vitest and Playwright.
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and
 [SECURITY.md](SECURITY.md) to report a vulnerability.
+
+Rasbur is maintained on a best-effort basis, so reviews may take a few weeks. Pull requests
+that pass CI and raise the benchmark score get merged.
 
 ## License
 
