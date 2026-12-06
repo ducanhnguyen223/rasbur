@@ -154,6 +154,12 @@
     },
     {
         "category": "stacked",
+        "input": "dXNlcjpwYXNzQDEyMw%3D%3D",
+        "expect": "user:pass@123",
+        "layers": ["URL", "Base64"]
+    },
+    {
+        "category": "stacked",
         "input": "6332566a636d56304947316c63334e685a32553d",
         "expect": "secret message",
         "layers": ["Hex", "Base64"]

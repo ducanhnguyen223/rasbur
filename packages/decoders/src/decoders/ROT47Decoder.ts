@@ -3,6 +3,8 @@ import { englishLikeness } from '../utils/textScore.js';
 
 const PRINTABLE_ASCII = /^[\x20-\x7E]+$/;
 const MINIMUM_TEXT_SHARE = 0.7;
+const URL_ESCAPE = /%[\da-f]{2}/i;
+const URL_CREDENTIALS = /^[^:@/\s]+:[^:@/\s]+@[^/@\s]+$/;
 
 export class ROT47Decoder extends Decoder {
     readonly name = 'ROT47';
@@ -11,7 +13,9 @@ export class ROT47Decoder extends Decoder {
         if (
             !PRINTABLE_ASCII.test(input) ||
             /^[\da-f]+$/i.test(input) ||
-            /^\d+(?:[\s,]+\d+)+$/.test(input)
+            /^\d+(?:[\s,]+\d+)+$/.test(input) ||
+            URL_ESCAPE.test(input) ||
+            URL_CREDENTIALS.test(input)
         ) {
             return 0;
         }

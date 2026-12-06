@@ -140,6 +140,17 @@ describe('ROT47Decoder', () => {
         expect(d.confidence('065 066 067')).toBe(0);
     });
 
+    it.each(['dXNlcjpwYXNzQDEyMw%3D%3D', 'search=%D0%9C%D0%BE%D1%81%D0%BA%D0%B2%D0%B0'])(
+        'does not claim percent-encoded URL data as ROT47: %s',
+        (input) => {
+            expect(d.confidence(input)).toBe(0);
+        }
+    );
+
+    it('does not claim URL user-info as ROT47 after decoding a Base64 layer', () => {
+        expect(d.confidence('user:pass@123')).toBe(0);
+    });
+
     it.each(['P@ssw0rd!2024', 'sk-1234567890abcdef', 'ghp_abcdefghijklmnopqrstuvwxyz123456'])(
         'does not claim password or API-key-like input as ROT47: %s',
         (input) => {
@@ -171,6 +182,13 @@ describe('decodeRegistry + registerDecoders', () => {
 
         expect(result.steps[0]!.decoderName).toBe('ROT47');
         expect(result.finalOutput).toBe('Hello World, this is a test');
+    });
+
+    it('stops after decoding URL-encoded Base64 padding instead of applying ROT47 to credentials', () => {
+        const result = decodePipeline.decode('dXNlcjpwYXNzQDEyMw%3D%3D');
+
+        expect(result.steps.map((step) => step.decoderName)).toEqual(['URL', 'Base64']);
+        expect(result.finalOutput).toBe('user:pass@123');
     });
 
     it('does not identify plain English text as ROT47', () => {
