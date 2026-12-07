@@ -1,6 +1,6 @@
 {
     "name": "@rasbur/decoders",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "description": "Auto-detecting multi-layer string decoder. Identifies the encoding, unwraps stacked layers, and scores decoded output quality.",
     "license": "MIT",
     "author": "Omansh Choudhary",

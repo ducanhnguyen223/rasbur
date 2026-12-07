@@ -6,7 +6,7 @@ import * as z from 'zod/v4';
 
 registerDecoders();
 
-const server = new McpServer({ name: 'rasbur', version: '0.1.2' });
+const server = new McpServer({ name: 'rasbur', version: '0.1.3' });
 
 server.registerTool(
     'decode',

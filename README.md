@@ -21,8 +21,8 @@ Free and open source under the MIT license. If it saves you time, you can
 
 | Package                                                              | Version | Description                                   |
 | -------------------------------------------------------------------- | ------- | --------------------------------------------- |
-| [`@rasbur/decoders`](https://www.npmjs.com/package/@rasbur/decoders) | 0.2.0   | The decoding engine. No dependencies.         |
-| [`@rasbur/mcp`](https://www.npmjs.com/package/@rasbur/mcp)           | 0.1.2   | MCP server giving an AI agent a real decoder. |
+| [`@rasbur/decoders`](https://www.npmjs.com/package/@rasbur/decoders) | 0.2.1   | The decoding engine. No dependencies.         |
+| [`@rasbur/mcp`](https://www.npmjs.com/package/@rasbur/mcp)           | 0.1.3   | MCP server giving an AI agent a real decoder. |
 
 ### Use it in code
 

@@ -5,6 +5,20 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-08
+
+### `@rasbur/decoders`
+
+#### Added
+
+- A `funding` link in the package metadata, shown by `npm fund`.
+
+## `@rasbur/mcp` [0.1.3] - 2026-12-08
+
+### Added
+
+- A `funding` link in the package metadata, shown by `npm fund`.
+
 ## [0.2.0] - 2026-12-05
 
 Changes since the 0.1.3 release of `@rasbur/decoders`.
