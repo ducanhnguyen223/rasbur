@@ -14,7 +14,8 @@ on whether the decoded output looks like real data. That second score is what se
 correct decode from one that merely looks valid, and it is why Rasbur returns nothing
 instead of guessing when it cannot tell.
 
-Free and open source under the MIT license.
+Free and open source under the MIT license. If it saves you time, you can
+[buy me a coffee](https://buymeacoffee.com/omanshchoudhary).
 
 ## Packages
 
