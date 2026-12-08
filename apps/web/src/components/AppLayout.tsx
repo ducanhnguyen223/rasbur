@@ -7,6 +7,29 @@ const NPM_URL = 'https://www.npmjs.com/org/rasbur';
 const REPO_API = 'https://api.github.com/repos/omanshchoudhary/rasbur';
 const COFFEE_URL = 'https://buymeacoffee.com/omanshchoudhary';
 const STARS_KEY = 'rasbur-stars';
+const HOME_TITLE = 'Rasbur: decode a string without knowing the format';
+
+const PAGE_TITLES: Record<string, string> = {
+    '/decode': 'Workspace',
+    '/compare': 'Compare',
+    '/history': 'History',
+    '/docs': 'API docs',
+    '/about': 'About',
+    '/privacy': 'Privacy',
+    '/terms': 'Terms',
+    '/login': 'Sign in',
+    '/auth/callback': 'Signing in',
+    '/settings/profile': 'Profile',
+    '/settings/api-keys': 'API keys',
+};
+
+function pageTitle(pathname: string): string {
+    if (pathname === '/') return HOME_TITLE;
+    const page = pathname.startsWith('/s/')
+        ? 'Shared result'
+        : (PAGE_TITLES[pathname] ?? 'Not found');
+    return `${page} · Rasbur`;
+}
 
 type NavItem = {
     to: string;
@@ -99,6 +122,10 @@ export default function AppLayout() {
     const stars = useStars();
 
     const visibleItems = NAV_ITEMS.filter((item) => !item.auth || isAuthenticated);
+
+    useEffect(() => {
+        document.title = pageTitle(location.pathname);
+    }, [location.pathname]);
 
     useEffect(() => {
         setIsMenuOpen(false);
