@@ -39,6 +39,15 @@ export const errorHandler = (
         });
         return;
     }
+    const statusCode = (err as Error & { status?: number }).status;
+    if (statusCode === 400 || statusCode === 413) {
+        res.status(statusCode).json({
+            status: 'error',
+            message: statusCode === 413 ? 'Request body too large' : 'Invalid request body',
+            requestId: req.requestId,
+        });
+        return;
+    }
     logger.error(
         {
             err,
