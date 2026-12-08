@@ -115,21 +115,25 @@ The packages need no setup. Only the web app and API require the environment fil
 ## HTTP API
 
 Served by `apps/api` for the web app. Decoding works without an account under a daily
-rate limit. Authenticate with a Bearer token or an `X-API-Key` header to raise it and to
-reach endpoints that require an account. Interactive reference at `/docs`.
+rate limit. Bearer tokens work across account endpoints; `X-API-Key` supports programmatic
+decode, compare, history and share access according to key permissions. Interactive
+reference at `/docs`.
 
-| Method          | Endpoint            | Auth     |
-| --------------- | ------------------- | -------- |
-| POST            | `/api/decode`       | Optional |
-| POST            | `/api/identify`     | Optional |
-| POST            | `/api/decode/batch` | Required |
-| POST            | `/api/compare`      | Required |
-| GET             | `/api/decoders`     | Public   |
-| GET/POST/DELETE | `/api/history`      | Required |
-| POST            | `/api/share`        | Required |
-| GET             | `/api/share/:slug`  | Public   |
-| POST            | `/api/keys`         | Required |
-| GET/PATCH       | `/api/me`           | Required |
+| Method          | Endpoint              | Auth                               |
+| --------------- | --------------------- | ---------------------------------- |
+| POST            | `/api/decode`         | Optional (Bearer token or API key) |
+| POST            | `/api/identify`       | Optional (Bearer token or API key) |
+| POST            | `/api/decode/batch`   | Bearer token or API key            |
+| POST            | `/api/compare`        | Bearer token or API key            |
+| GET             | `/api/decoders`       | Public                             |
+| GET/POST/DELETE | `/api/history`        | Bearer token or API key            |
+| GET/DELETE      | `/api/history/:id`    | Bearer token or API key            |
+| POST            | `/api/share`          | Bearer token or API key            |
+| GET             | `/api/share/:slug`    | Public                             |
+| POST/GET        | `/api/keys`           | Bearer token                       |
+| PATCH/DELETE    | `/api/keys/:id`       | Bearer token                       |
+| GET             | `/api/keys/:id/usage` | Bearer token                       |
+| GET/PATCH       | `/api/me`             | Bearer token                       |
 
 If you only need decoding in your own code, use `@rasbur/decoders` rather than this API.
 
