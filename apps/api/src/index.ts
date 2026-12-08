@@ -26,7 +26,7 @@ const startServer = async (): Promise<void> => {
                 },
                 'API server started'
             );
-        })
+        });
 
         const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
             if (isShuttingDown) {
@@ -36,23 +36,16 @@ const startServer = async (): Promise<void> => {
             isShuttingDown = true;
             logger.info({ signal }, 'Shutdown signal received');
 
-            io.close(() => {
-                httpServer.close(async (serverError) => {
-                    if (serverError) {
-                        logger.error({ err: serverError }, 'Error while closing HTTP server');
-                        process.exit(1);
-                    }
-                    try {
-                        await mongoose.disconnect();
-                        logger.info('MongoDB disconnected');
-                        process.exit(0);
-                    } catch (disconnectError) {
-                        logger.error({ err: disconnectError }, 'Error while disconnecting MongoDB');
-                        process.exit(1);
-                    }
-                });
+            io.close(async () => {
+                try {
+                    await mongoose.disconnect();
+                    logger.info('MongoDB disconnected');
+                    process.exit(0);
+                } catch (disconnectError) {
+                    logger.error({ err: disconnectError }, 'Error while disconnecting MongoDB');
+                    process.exit(1);
+                }
             });
-
         };
 
         process.on('SIGINT', () => {
