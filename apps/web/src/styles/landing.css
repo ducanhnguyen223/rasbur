@@ -498,6 +498,11 @@
         padding: 1.25rem 0.75rem 3rem;
     }
 
+    .rb-code {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
     .rb-hero-copy,
     .rb-section {
         padding: 2rem 1.25rem;

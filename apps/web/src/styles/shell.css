@@ -300,7 +300,10 @@
 }
 
 .sh-footer-links a {
-    color: var(--color-faint);
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.5rem;
+    color: #a3a9b0;
     transition: color var(--motion-fast) ease;
 }
 
@@ -322,7 +325,13 @@
 
     .sh-menu-toggle,
     .sh-menu-toggle:hover:not(:disabled) {
-        display: block;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .sh-sign-in {
+        height: 44px;
     }
 
     .sh-mobile-nav {

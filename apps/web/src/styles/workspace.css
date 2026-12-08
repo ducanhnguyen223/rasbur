@@ -90,6 +90,10 @@
     word-break: break-all;
 }
 
+.ws-textarea::placeholder {
+    word-break: normal;
+}
+
 .ws-textarea:focus {
     border-color: var(--color-rule);
 }
