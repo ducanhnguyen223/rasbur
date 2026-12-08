@@ -15,12 +15,6 @@ const FORMATS: FormatSpecimen[] = [
         output: 'Hello, rasbur!',
     },
     {
-        name: 'base64url',
-        decoder: 'Base64',
-        input: 'SGVsbG8tcmFzYnVyXw',
-        output: 'Hello-rasbur_',
-    },
-    {
         name: 'Base32',
         decoder: 'Base32',
         input: 'JBSWY3DPEB3W64TMMQQQ====',
