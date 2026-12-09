@@ -34,4 +34,4 @@ jobs:
       - name: Accuracy benchmark
         run: npm run benchmark -- --full
         env:
-          BENCHMARK_MIN: 170
+          BENCHMARK_MIN: 171

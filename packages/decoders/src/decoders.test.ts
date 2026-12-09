@@ -390,6 +390,10 @@ describe('CaesarCipherDecoder', () => {
         expect(d.decode('Khoor Zruog')).toContain('Hello World');
     });
 
+    it('decodes an unambiguous short Caesar ciphertext', () => {
+        expect(d.decode('vhfuhw')).toBe('[Shift: 23] secret');
+    });
+
     it('claims shifted English with confidence', () => {
         expect(d.confidence('Khoor Zruog')).toBeGreaterThanOrEqual(0.65);
     });
@@ -409,6 +413,11 @@ describe('CaesarCipherDecoder', () => {
     it('leaves plain English alone', () => {
         expect(d.confidence('Hello World')).toBe(0);
         expect(d.decode('Hello World')).toBeNull();
+    });
+
+    it('rejects an ambiguous short word when its bigrams beat the best shift', () => {
+        expect(d.confidence('rasbur')).toBe(0);
+        expect(d.decode('Rasbur')).toBeNull();
     });
 
     it('rejects gibberish where no shift helps', () => {

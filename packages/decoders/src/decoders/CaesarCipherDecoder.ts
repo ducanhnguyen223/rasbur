@@ -9,6 +9,7 @@ import {
 
 // Chi-squared can't beat random noise below this many letters
 const MIN_LETTERS = 6;
+const MAX_AMBIGUOUS_SINGLE_WORD_LENGTH = 8;
 // The winning shift must beat the original text's chi by this factor,
 // which rejects both plain English (no shift helps) and pure gibberish
 // (every shift is equally bad).
@@ -139,6 +140,16 @@ export class CaesarCipherDecoder extends Decoder {
 
         const originalChi = this.chiSquared(input);
         const best = this.bestShift(input);
+
+        const words = input.match(/[a-z]+/gi) || [];
+        // Without phrase context, a short word whose bigrams score at least as well is ambiguous.
+        if (
+            words.length === 1 &&
+            words[0]!.length <= MAX_AMBIGUOUS_SINGLE_WORD_LENGTH &&
+            bigramCommonRatio(input) >= bigramCommonRatio(best.text)
+        ) {
+            return null;
+        }
 
         if (originalChi <= best.chi * IMPROVEMENT_FACTOR) return null;
         if (best.chi > MAX_CHI) return null;

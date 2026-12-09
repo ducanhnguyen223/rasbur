@@ -159,6 +159,13 @@
         "layers": ["Hex", "Base64"]
     },
     {
+        "category": "stacked",
+        "input": "\\u0072\\u0061\\u0073\\u0062\\u0075\\u0072",
+        "expect": "rasbur",
+        "layers": ["Unicode Escape"],
+        "note": "issue #54: do not Caesar-decode a short English-like word after Unicode Escape"
+    },
+    {
         "category": "unicode",
         "input": "5pel5pys6Kqe44Gu44OG44Kt44K544OI44Gn44GZ",
         "expect": "日本語のテキストです",
